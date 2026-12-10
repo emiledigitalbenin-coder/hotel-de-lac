@@ -9,8 +9,8 @@ body{font-family:Arial;margin:0;background:#eef6f6;padding:10px}
 .header{background:#0f766e;color:white;padding:0 0 20px 0;text-align:center;border-radius:15px;overflow:hidden}
 .header img{width:100%;height:220px;object-fit:cover;display:block}
 .header-content{padding:15px 10px 0 10px}
-.card{background:white;padding:15px;margin:12px 0;border-radius:15px;box-shadow:0 2px 10px #ddd}
-.card img{width:100%;border-radius:12px;height:220px;object-fit:cover}
+.card{background:white;padding:15px;margin:12px 0;border-radius:15px;box-shadow:0 2px 10px #ddd;overflow:hidden;clear:both}
+.card img{width:100%;border-radius:12px;height:220px;object-fit:cover;display:block;background:#eee}
 .btn{background:#16a34a;color:white;padding:14px;display:block;text-align:center;text-decoration:none;border-radius:12px;font-weight:bold;margin-top:10px;font-size:16px;border:none;width:100%;cursor:pointer}
 .btn:disabled{background:#ccc;cursor:not-allowed}
 .btn-blue{background:#0f766e;color:white;padding:12px;display:block;text-align:center;text-decoration:none;border-radius:10px;margin:5px 0;border:none;width:100%;cursor:pointer}
@@ -69,6 +69,25 @@ input,textarea,select{width:100%;padding:12px;margin:6px 0;border-radius:10px;bo
 <div class="card"><h2 id="txtNosChambres">Nos Chambres</h2><p id="txtChambresDesc">Si une chambre est déjà réservée à ta date, le site te le dit et bloque.</p><p id="txtTaux" class="taux-info">💱 Taux du jour : chargement...</p></div>
 <div id="listeChambres"></div>
 
+<div class="card">
+  <h2>⭐ Avis de nos clients</h2>
+  <p id="moyenneAvis" style="font-weight:bold;color:#0f766e;">Aucun avis pour le moment</p>
+  <div id="listeAvis"></div>
+  <hr>
+  <h3>✍️ Laisse ton avis</h3>
+  <input id="avisNom" placeholder="Ton nom">
+  <label>⭐ Tes étoiles :</label>
+  <select id="avisEtoiles">
+    <option value="5">⭐⭐⭐⭐⭐ - Excellent</option>
+    <option value="4">⭐⭐⭐⭐ - Très bien</option>
+    <option value="3">⭐⭐⭐ - Bien</option>
+    <option value="2">⭐⭐ - Pas trop</option>
+    <option value="1">⭐ - Mauvais</option>
+  </select>
+  <textarea id="avisTexte" placeholder="Raconte ton séjour à l'Hôtel de Lac..."></textarea>
+  <button class="btn" onclick="ajouterAvis()">⭐ Publier mon avis</button>
+</div>
+
 <div id="patronSection">
   <div class="header" style="background:#1e293b;padding:20px;"><h1>Espace Patron</h1><button onclick="fermerPatron()" style="background:white;color:black;padding:8px 15px;border-radius:20px;border:none;cursor:pointer;">Fermer</button></div>
 
@@ -102,7 +121,7 @@ input,textarea,select{width:100%;padding:12px;margin:6px 0;border-radius:10px;bo
 
   <div class="card"><h3>🏨 1. Photo de l'hôtel</h3><img id="previewHotelActuelle" style="width:100%;height:150px;object-fit:cover;border-radius:12px;"><label class="btn-photo" for="hotelPhotoFile">📸 Changer photo hôtel - Galerie</label><input type="file" id="hotelPhotoFile" accept="image/*" style="display:none;" onchange="changerPhotoHotel(this)"><input id="inputHotelPhotoLien" placeholder="Ou colle un lien photo"><button class="btn-blue" onclick="sauverPhotoHotelLien()">Enregistrer</button></div>
   <div class="card"><h3>📍 2. Google Maps + WhatsApp</h3><input id="inputMaps"><input id="inputWhatsapp" value="2290162451971"><button class="btn" onclick="sauverConfig()">Enregistrer</button></div>
-  <div class="card"><h3>➕ 3. Ajouter une chambre</h3><input id="newNom" placeholder="Nom"><input id="newPrix" type="number" placeholder="Prix FCFA"><label class="btn-photo" for="newPhotoFile">📸 Choisir photo chambre - Galerie</label><input type="file" id="newPhotoFile" accept="image/*" style="display:none;" onchange="lirePhotoNouvelle(this)"><img id="previewPhoto"><input id="newPhoto" placeholder="Ou lien photo"><textarea id="newDesc" placeholder="Description ex: WiFi, Clim, Vue lac..."></textarea><button class="btn" onclick="ajouterChambre()">Ajouter</button></div>
+  <div class="card"><h3>➕ 3. Ajouter une chambre</h3><input id="newNom" placeholder="Nom"><input id="newPrix" type="number" placeholder="Prix FCFA"><label class="btn-photo" for="newPhotoFile">📸 Choisir photo chambre - Galerie</label><input type="file" id="newPhotoFile" accept="image/*" style="display:none;" onchange="lirePhotoNouvelle(this)"><img id="previewPhoto"><input id="newPhoto" placeholder="Ou lien photo"><textarea id="newDesc" placeholder="Description ex: WiFi, Clim, Vue lac..."></textarea><input id="newFedapay" placeholder="💳 Lien Fedapay de cette chambre (optionnel)"><button class="btn" onclick="ajouterChambre()">Ajouter</button></div>
   <div class="card"><h3>🛏️ 4. Modifier tes chambres</h3><div id="gestionChambres"></div></div>
 </div>
 
@@ -187,18 +206,15 @@ function changerLangue(lang){
   }
   afficher();
 }
-
-// ===== MOT DE PASSE - VERSION CORRIGÉE =====
 let MOT_DE_PASSE = localStorage.getItem('lac_mdp') || "lac2026";
-// Si tu ouvres le site avec ?reset=1, ça remet lac2026 partout
 if(window.location.search.includes('reset=1')){
   MOT_DE_PASSE = "lac2026";
   localStorage.setItem('lac_mdp', "lac2026");
   fetch(FIREBASE_URL + "/mdp.json", {method:"PUT", body: JSON.stringify("lac2026")});
-  setTimeout(()=>{ alert("✅ Mot de passe réinitialisé ! C'est maintenant : lac2026"); }, 500);
+setTimeout(()=>{ alert("✅ Mot de passe réinitialisé !"); }, 500);
 }
 function motDePasseOublie(){
-  if(confirm("Réinitialiser le mot de passe à lac2026 ?")){
+if(confirm("Réinitialiser le mot de passe ?")){
     MOT_DE_PASSE = "lac2026";
     localStorage.setItem('lac_mdp', "lac2026");
     fetch(FIREBASE_URL + "/mdp.json", {method:"PUT", body: JSON.stringify("lac2026")});
@@ -210,19 +226,21 @@ function motDePasseOublie(){
 
 let photoTemporaire = "";
 let chambres = JSON.parse(localStorage.getItem('lac_chambres')) || [
-  {nom:"Chambre Standard Vue Lac", nom_en:"Standard Room Lake View", prix:20000, photo:"https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=600", desc:"Vue sur le lac, WiFi, petit-déjeuner", desc_en:"Lake view, WiFi, breakfast"},
-  {nom:"Chambre Deluxe", nom_en:"Deluxe Room", prix:35000, photo:"https://images.unsplash.com/photo-1590490360182-c33d57733427?w=600", desc:"Climatisation, TV, douche chaude", desc_en:"Air conditioning, TV, hot shower"},
-  {nom:"Suite Familiale Lac", nom_en:"Family Lake Suite", prix:50000, photo:"https://images.unsplash.com/photo-1582719508461-905c673771fd?w=600", desc:"2 chambres, salon, terrasse face au lac", desc_en:"2 bedrooms, living room, lake terrace"}
+  {nom:"Chambre Standard Vue Lac", nom_en:"Standard Room Lake View", prix:20000, photo:"https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=600", desc:"Vue sur le lac, WiFi, petit-déjeuner", desc_en:"Lake view, WiFi, breakfast", fedapay:""},
+  {nom:"Chambre Deluxe", nom_en:"Deluxe Room", prix:35000, photo:"https://images.unsplash.com/photo-1590490360182-c33d57733427?w=600", desc:"Climatisation, TV, douche chaude", desc_en:"Air conditioning, TV, hot shower", fedapay:""},
+  {nom:"Suite Familiale Lac", nom_en:"Family Lake Suite", prix:50000, photo:"https://images.unsplash.com/photo-1582719508461-905c673771fd?w=600", desc:"2 chambres, salon, terrasse face au lac", desc_en:"2 bedrooms, living room, lake terrace", fedapay:""}
 ];
 let config = JSON.parse(localStorage.getItem('lac_config')) || {maps:"https://maps.google.com/maps?q=Akpakpa%20Cotonou&t=&z=14&ie=UTF8&iwloc=&output=embed", whatsapp:"2290162451971", hotelPhoto:"https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800"};
 let reservations = JSON.parse(localStorage.getItem('lac_reservations')) || [];
+let avisClients = JSON.parse(localStorage.getItem('lac_avis')) || [];
 
 function sauver(){
   localStorage.setItem('lac_chambres', JSON.stringify(chambres));
   localStorage.setItem('lac_config', JSON.stringify(config));
   localStorage.setItem('lac_reservations', JSON.stringify(reservations));
+  localStorage.setItem('lac_avis', JSON.stringify(avisClients));
   localStorage.setItem('lac_mdp', MOT_DE_PASSE);
-  try{ fetch(FIREBASE_URL + "/chambres.json", {method:"PUT", body: JSON.stringify(chambres)}); fetch(FIREBASE_URL + "/config.json", {method:"PUT", body: JSON.stringify(config)}); fetch(FIREBASE_URL + "/reservations.json", {method:"PUT", body: JSON.stringify(reservations)}); fetch(FIREBASE_URL + "/mdp.json", {method:"PUT", body: JSON.stringify(MOT_DE_PASSE)}); }catch(e){}
+  try{ fetch(FIREBASE_URL + "/chambres.json", {method:"PUT", body: JSON.stringify(chambres)}); fetch(FIREBASE_URL + "/config.json", {method:"PUT", body: JSON.stringify(config)}); fetch(FIREBASE_URL + "/reservations.json", {method:"PUT", body: JSON.stringify(reservations)}); fetch(FIREBASE_URL + "/avis.json", {method:"PUT", body: JSON.stringify(avisClients)}); fetch(FIREBASE_URL + "/mdp.json", {method:"PUT", body: JSON.stringify(MOT_DE_PASSE)}); }catch(e){}
 }
 function afficherLogin(){ document.getElementById('patronLogin').style.display="block"; window.scrollTo(0,0); }
 function verifierMdp(){
@@ -238,8 +256,8 @@ function verifierMdp(){
   }
 }
 function fermerPatron(){ document.getElementById('patronSection').style.display="none"; }
-function exporterSauvegarde(){ let data={hotel:"Hôtel de Lac - Akpakpa", dateSauvegarde:new Date().toLocaleString('fr-FR'), motDePasse:MOT_DE_PASSE, chambres:chambres, config:config, reservations:reservations}; let json=JSON.stringify(data,null,2); let blob=new Blob([json],{type:"application/json"}); let url=URL.createObjectURL(blob); let a=document.createElement('a'); let date=new Date().toISOString().split('T')[0]; a.href=url; a.download="hotel-de-lac-sauvegarde-"+date+".json"; a.click(); URL.revokeObjectURL(url); localStorage.setItem('lac_derniere_sauv', new Date().toLocaleString('fr-FR')); afficher(); alert("Sauvegarde téléchargée !"); }
-function importerSauvegarde(input){ let file=input.files[0]; if(!file) return; if(!confirm("Remplacer les données actuelles ?")) return; let reader=new FileReader(); reader.onload=function(e){ try{ let data=JSON.parse(e.target.result); if(data.chambres) chambres=data.chambres; if(data.config) config=data.config; if(data.reservations) reservations=data.reservations; if(data.motDePasse) MOT_DE_PASSE=data.motDePasse; sauver(); afficher(); alert("Sauvegarde restaurée !"); }catch(err){ alert("Fichier invalide."); } }; reader.readAsText(file); }
+function exporterSauvegarde(){ let data={hotel:"Hôtel de Lac - Akpakpa", dateSauvegarde:new Date().toLocaleString('fr-FR'), motDePasse:MOT_DE_PASSE, chambres:chambres, config:config, reservations:reservations, avis:avisClients}; let json=JSON.stringify(data,null,2); let blob=new Blob([json],{type:"application/json"}); let url=URL.createObjectURL(blob); let a=document.createElement('a'); let date=new Date().toISOString().split('T')[0]; a.href=url; a.download="hotel-de-lac-sauvegarde-"+date+".json"; a.click(); URL.revokeObjectURL(url); localStorage.setItem('lac_derniere_sauv', new Date().toLocaleString('fr-FR')); afficher(); alert("Sauvegarde téléchargée !"); }
+function importerSauvegarde(input){ let file=input.files[0]; if(!file) return; if(!confirm("Remplacer les données actuelles ?")) return; let reader=new FileReader(); reader.onload=function(e){ try{ let data=JSON.parse(e.target.result); if(data.chambres) chambres=data.chambres; if(data.config) config=data.config; if(data.reservations) reservations=data.reservations; if(data.avis) avisClients=data.avis; if(data.motDePasse) MOT_DE_PASSE=data.motDePasse; sauver(); afficher(); alert("Sauvegarde restaurée !"); }catch(err){ alert("Fichier invalide."); } }; reader.readAsText(file); }
 function afficherChangeMdp(){ document.getElementById('formChangeMdp').style.display="block"; document.getElementById('msgMdpSucces').style.display="none"; }
 function cacherChangeMdp(){ document.getElementById('formChangeMdp').style.display="none"; document.getElementById('ancienMdp').value=""; document.getElementById('nouveauMdp').value=""; document.getElementById('confirmerMdp').value=""; }
 function changerMotDePasse(){ let ancien=document.getElementById('ancienMdp').value.trim(); let nouveau=document.getElementById('nouveauMdp').value.trim(); let confirmer=document.getElementById('confirmerMdp').value.trim(); let msg=document.getElementById('msgMdp'); msg.style.display="block"; if(ancien!==MOT_DE_PASSE){ msg.style.color="red"; msg.innerText="❌ Ancien incorrect."; return; } if(!nouveau||nouveau.length<4){ msg.style.color="red"; msg.innerText="❌ Trop court."; return; } if(nouveau!==confirmer){ msg.style.color="red"; msg.innerText="❌ Pas les mêmes."; return; } MOT_DE_PASSE=nouveau; sauver(); document.getElementById('formChangeMdp').style.display="none"; document.getElementById('ancienMdp').value=""; document.getElementById('nouveauMdp').value=""; document.getElementById('confirmerMdp').value=""; document.getElementById('msgMdp').style.display="none"; let succes=document.getElementById('msgMdpSucces'); succes.style.display="block"; setTimeout(function(){ succes.style.display="none"; }, 3000); alert("Mot de passe changé ! Nouveau : " + nouveau); }
@@ -268,6 +286,20 @@ function reserver(i){
   let message = LANGUE==='fr' ? `Bonjour Hôtel de Lac 🏨\nBienvenue ! Merci pour votre réservation.\n--------------------------------\n👤 Nom : ${nom}\n🌍 Pays : ${paysNom}\n📞 Téléphone : ${telComplet}\n🛏️ Chambre : ${c.nom}\n💰 Prix / nuit : ${c.prix} FCFA\n💱 En Naira : ${Math.round(c.prix/TAUX.naira).toLocaleString('fr-FR')} ₦ | En Cedi : ${(c.prix/TAUX.cedi).toFixed(0)} GH₵ | En Euro : ${(c.prix/TAUX.euro).toFixed(0)} € | En Dollar : ${(c.prix/TAUX.dollar).toFixed(0)} $\n📅 Arrivée : ${arrivee}\n🕐 Heure : ${heure}\n📅 Départ : ${depart}\n🌙 Nuits : ${nuits}\n👨‍👩‍👧 Personnes : ${personnes}\n💵 Total : ${total} FCFA (≈ ${totalNaira} ₦ | ${totalCedi} GH₵ | ${totalEuro} € | ${totalDollar} $)\n--------------------------------\nMerci de confirmer ma réservation.` : `Hello Hotel de Lac 🏨\nWelcome! Thank you for your booking.\n--------------------------------\n👤 Name: ${nom}\n🌍 Country: ${paysNom}\n📞 Phone: ${telComplet}\n🛏️ Room: ${c.nom_en || c.nom}\n💰 Price / night: ${c.prix} FCFA\n💱 In Naira: ${Math.round(c.prix/TAUX.naira).toLocaleString('fr-FR')} ₦ | In Cedi: ${(c.prix/TAUX.cedi).toFixed(0)} GH₵ | In Euro: ${(c.prix/TAUX.euro).toFixed(0)} € | In Dollar: ${(c.prix/TAUX.dollar).toFixed(0)} $\n📅 Arrival: ${arrivee}\n🕐 Time: ${heure}\n📅 Departure: ${depart}\n🌙 Nights: ${nuits}\n👨‍👩‍👧 Guests: ${personnes}\n💵 Total: ${total} FCFA (≈ ${totalNaira} ₦ | ${totalCedi} GH₵ | ${totalEuro} € | ${totalDollar} $)\n--------------------------------\nPlease confirm my booking.`;
   window.open(`https://wa.me/${config.whatsapp}?text=${encodeURIComponent(message)}`,'_blank');
 }
+function ajouterAvis(){
+  let nom=document.getElementById('avisNom').value.trim();
+  let etoiles=parseInt(document.getElementById('avisEtoiles').value);
+  let texte=document.getElementById('avisTexte').value.trim();
+  if(!nom){ alert("Mets ton nom"); return; }
+  if(!texte){ alert("Écris ton avis"); return; }
+  avisClients.push({nom:nom, etoiles:etoiles, texte:texte, date:new Date().toLocaleDateString('fr-FR')});
+  sauver(); afficher();
+  document.getElementById('avisNom').value=""; document.getElementById('avisTexte').value="";
+  alert("Merci pour ton avis ! ⭐");
+}
+function supprimerAvis(i){
+  if(confirm("Supprimer cet avis ?")){ avisClients.splice(i,1); sauver(); afficher(); }
+}
 function afficher(){
   let t=TEXTES[LANGUE];
   document.getElementById('hotelPhoto').src=config.hotelPhoto;
@@ -284,33 +316,48 @@ function afficher(){
     let resaChambre=reservations.filter(r=>r.chambre===c.nom);
     let listeResaHtml = resaChambre.length>0 ? `<p style="font-size:12px;color:#991b1b;background:#fee2e2;padding:8px;border-radius:8px;">${t.dejaReserve}<br>`+resaChambre.map(r=>`• ${r.arrivee} → ${r.depart}`).join('<br>')+`</p>` : `<p style="font-size:12px;color:#166534;background:#dcfce7;padding:8px;border-radius:8px;">${t.libre}</p>`;
     let optionsPays = PAYS.map(p=>`<option value="${p.code}">${p.nom}</option>`).join('');
-    zone.innerHTML+=`<div class="card"><img src="${c.photo}"><h3>${nomAffiche}</h3><p>${descAffiche}</p><h2 style="color:#0f766e;margin-bottom:0;">${c.prix.toLocaleString('fr-FR')} ${t.parNuit}</h2><div class="prix-convert">💱 ${convertirPrix(c.prix)}</div>${listeResaHtml}<div class="form-resa"><label>${t.tonNom}</label><input id="nom_${i}" placeholder="${t.exNom}"><label>${t.tonPays}</label><select id="pays_${i}" onchange="document.getElementById('indicatif_${i}').innerHTML='<option>'+this.value+'</option>'">${optionsPays}</select><label>${t.tonNumero}</label><div class="phone-row"><select id="indicatif_${i}" disabled><option>+229</option></select><input id="tel_${i}" placeholder="${t.exTel}"></div><label>${t.dateArrivee}</label><input id="arrivee_${i}" type="date" min="${today}" onchange="verifierDispo(${i})"><label>${t.heureArrivee}</label><select id="heure_${i}" onchange="verifierDispo(${i})"><option value="">${t.choisisHeure}</option><option value="08:00 - Matin">08:00 - Morning</option><option value="10:00 - Matin">10:00 - Morning</option><option value="12:00 - Midi">12:00 - Noon</option><option value="14:00 - Après-midi (Check-in)">14:00 - Afternoon (Check-in)</option><option value="16:00 - Après-midi">16:00 - Afternoon</option><option value="18:00 - Soir">18:00 - Evening</option><option value="20:00 - Soir">20:00 - Evening</option><option value="22:00 - Nuit">22:00 - Night</option></select><label>${t.dateDepart}</label><input id="depart_${i}" type="date" min="${today}" onchange="verifierDispo(${i})"><div id="msgDispo_${i}" style="margin:8px 0;"></div><label>${t.personnes}</label><select id="personnes_${i}"><option value="1 personne">${t.personne1}</option><option value="2 personnes" selected>${t.personne2}</option><option value="3 personnes">${t.personne3}</option><option value="4 personnes">${t.personne4}</option><option value="Famille (5+)">${t.famille}</option></select><button id="btnResa_${i}" class="btn" onclick="reserver(${i})">${t.reserver}</button></div></div>`;
+    zone.innerHTML+=`<div class="card"><img src="${c.photo}"><h3>${nomAffiche}</h3><p>${descAffiche}</p><h2 style="color:#0f766e;margin-bottom:0;">${c.prix.toLocaleString('fr-FR')} ${t.parNuit}</h2><div class="prix-convert">💱 ${convertirPrix(c.prix)}</div>${listeResaHtml}<div class="form-resa"><label>${t.tonNom}</label><input id="nom_${i}" placeholder="${t.exNom}"><label>${t.tonPays}</label><select id="pays_${i}" onchange="document.getElementById('indicatif_${i}').innerHTML='<option>'+this.value+'</option>'">${optionsPays}</select><label>${t.tonNumero}</label><div class="phone-row"><select id="indicatif_${i}" disabled><option>+229</option></select><input id="tel_${i}" placeholder="${t.exTel}"></div><label>${t.dateArrivee}</label><input id="arrivee_${i}" type="date" min="${today}" onchange="verifierDispo(${i})"><label>${t.heureArrivee}</label><select id="heure_${i}" onchange="verifierDispo(${i})"><option value="">${t.choisisHeure}</option><option value="08:00 - Matin">08:00 - Morning</option><option value="10:00 - Matin">10:00 - Morning</option><option value="12:00 - Midi">12:00 - Noon</option><option value="14:00 - Après-midi (Check-in)">14:00 - Afternoon (Check-in)</option><option value="16:00 - Après-midi">16:00 - Afternoon</option><option value="18:00 - Soir">18:00 - Evening</option><option value="20:00 - Soir">20:00 - Evening</option><option value="22:00 - Nuit">22:00 - Night</option></select><label>${t.dateDepart}</label><input id="depart_${i}" type="date" min="${today}" onchange="verifierDispo(${i})"><div id="msgDispo_${i}" style="margin:8px 0;"></div><label>${t.personnes}</label><select id="personnes_${i}"><option value="1 personne">${t.personne1}</option><option value="2 personnes" selected>${t.personne2}</option><option value="3 personnes">${t.personne3}</option><option value="4 personnes">${t.personne4}</option><option value="Famille (5+)">${t.famille}</option></select><button id="btnResa_${i}" class="btn" onclick="reserver(${i})">${t.reserver}</button>${c.fedapay ? `<a href="${c.fedapay}" target="_blank" class="btn" style="background:#FF6B00;margin-top:8px;">💳 Payer en ligne - Fedapay</a>` : ''}</div></div>`;
   });
+  let zoneAvis=document.getElementById('listeAvis'); let moy=document.getElementById('moyenneAvis');
+  if(zoneAvis){
+    if(avisClients.length===0){ zoneAvis.innerHTML="<p>Aucun avis pour le moment. Sois le premier !</p>"; if(moy) moy.innerText="Aucun avis pour le moment"; }
+    else {
+      let total=0; avisClients.forEach(a=> total+=a.etoiles);
+      let moyenne=(total/avisClients.length).toFixed(1);
+      if(moy) moy.innerText=`⭐ ${moyenne} / 5 - ${avisClients.length} avis`;
+      zoneAvis.innerHTML="";
+      avisClients.slice().reverse().forEach((a,idx)=>{
+        let vraiIndex = avisClients.length - 1 - idx;
+        let etoilesTxt = "⭐".repeat(a.etoiles);
+        zoneAvis.innerHTML+=`<div style="background:#f8fafc;border:1px solid #e2e8f0;padding:10px;border-radius:10px;margin-bottom:8px;"><b>${a.nom}</b> - ${etoilesTxt}<br><span style="font-size:12px;color:#64748b;">${a.date}</span><p style="margin:5px 0;">${a.texte}</p><button class="btn-red" style="width:auto;padding:5px 10px;font-size:12px;" onclick="supprimerAvis(${vraiIndex})">Supprimer</button></div>`;
+      });
+    }
+  }
   let lp=document.getElementById('listeReservationsPatron'); if(lp){ if(reservations.length===0){ lp.innerHTML="<p>Aucune réservation.</p>"; } else { lp.innerHTML=""; reservations.forEach((r,idx)=>{ lp.innerHTML+=`<div class="resa-item"><b>${r.chambre}</b> - ${r.nom}<br>🌍 ${r.pays || ''} - 📞 ${r.tel}<br>📅 ${r.arrivee} à ${r.heure} → ${r.depart}<br>👨‍👩‍👧 ${r.personnes} - 💵 ${r.total} FCFA<br><button class="btn-red" onclick="supprimerReservation(${idx})">Libérer (Annuler)</button></div>`; }); } }
-  let g=document.getElementById('gestionChambres'); if(g){ g.innerHTML=""; chambres.forEach((c,i)=>{ g.innerHTML+=`<div style="border:1px solid #eee;padding:10px;border-radius:10px;margin-bottom:10px;"><b>${c.nom}</b><br><img src="${c.photo}" style="width:100px;height:60px;object-fit:cover;"><br><label>Nom :</label><input id="nomEdit_${i}" value="${c.nom}"><label>Prix FCFA :</label><input id="prix_${i}" type="number" value="${c.prix}"><label>Photo lien :</label><input id="photo_${i}" value="${c.photo}"><label class="btn-photo" for="file_${i}">📸 Changer photo - Galerie</label><input type="file" id="file_${i}" accept="image/*" style="display:none;" onchange="changerPhotoChambre(this,${i})"><button class="btn-edit" onclick="modifierChambreComplete(${i})">✅ Enregistrer</button><button class="btn-red" onclick="supprimerChambre(${i})">Supprimer chambre</button></div>`; }); }
+  let g=document.getElementById('gestionChambres'); if(g){ g.innerHTML=""; chambres.forEach((c,i)=>{ g.innerHTML+=`<div style="border:1px solid #eee;padding:10px;border-radius:10px;margin-bottom:10px;"><b>${c.nom}</b><br><img src="${c.photo}" style="width:100px;height:60px;object-fit:cover;"><br><label>Nom :</label><input id="nomEdit_${i}" value="${c.nom}"><label>Prix FCFA :</label><input id="prix_${i}" type="number" value="${c.prix}"><label>Photo lien :</label><input id="photo_${i}" value="${c.photo}"><label>💳 Lien Fedapay :</label><input id="fedapay_${i}" value="${c.fedapay || ''}" placeholder="Colle ton lien Fedapay ici"><label class="btn-photo" for="file_${i}">📸 Changer photo - Galerie</label><input type="file" id="file_${i}" accept="image/*" style="display:none;" onchange="changerPhotoChambre(this,${i})"><button class="btn-edit" onclick="modifierChambreComplete(${i})">✅ Enregistrer</button><button class="btn-red" onclick="supprimerChambre(${i})">Supprimer chambre</button></div>`; }); }
   document.getElementById('inputMaps').value=config.maps; document.getElementById('inputWhatsapp').value=config.whatsapp;
   let ih=document.getElementById('inputHotelPhotoLien'); if(ih) ih.value=config.hotelPhoto;
 }
 function changerPhotoChambre(input,i){ let file=input.files[0]; if(!file) return; let r=new FileReader(); r.onload=function(e){ chambres[i].photo=e.target.result; sauver(); afficher(); alert("Photo chambre changée !"); }; r.readAsDataURL(file); }
-function modifierChambreComplete(i){ chambres[i].nom=document.getElementById('nomEdit_'+i).value; chambres[i].prix=parseInt(document.getElementById('prix_'+i).value); let lien=document.getElementById('photo_'+i).value; if(lien && lien.startsWith('http')) chambres[i].photo=lien; sauver(); afficher(); alert("Modifié !"); }
+function modifierChambreComplete(i){ chambres[i].nom=document.getElementById('nomEdit_'+i).value; chambres[i].prix=parseInt(document.getElementById('prix_'+i).value); let lien=document.getElementById('photo_'+i).value; if(lien && lien.startsWith('http')) chambres[i].photo=lien; chambres[i].fedapay=document.getElementById('fedapay_'+i).value.trim(); sauver(); afficher(); alert("Modifié !"); }
 function lirePhotoNouvelle(input){ let file=input.files[0]; if(!file) return; let reader=new FileReader(); reader.onload=function(e){ photoTemporaire=e.target.result; let prev=document.getElementById('previewPhoto'); prev.src=photoTemporaire; prev.style.display="block"; document.getElementById('newPhoto').value="Photo galerie choisie ✅"; }; reader.readAsDataURL(file); }
 function ajouterChambre(){
   let nom=document.getElementById('newNom').value.trim();
   let prix=parseInt(document.getElementById('newPrix').value);
   let photoLien=document.getElementById('newPhoto').value;
   let descSaisie=document.getElementById('newDesc').value.trim();
+  let fedapaySaisi=document.getElementById('newFedapay').value.trim();
   let photoFinale=photoTemporaire?photoTemporaire:photoLien;
   if(!nom||!prix||!photoFinale){ alert("Remplis Nom, Prix et photo"); return; }
-  chambres.push({nom:nom, nom_en:nom, prix:prix, photo:photoFinale, desc: descSaisie || "Chambre confortable", desc_en: descSaisie || "Comfortable room"});
+  chambres.push({nom:nom, nom_en:nom, prix:prix, photo:photoFinale, desc: descSaisie || "Chambre confortable", desc_en: descSaisie || "Comfortable room", fedapay:fedapaySaisi});
   sauver(); afficher(); alert("Chambre ajoutée !");
-  document.getElementById('newNom').value=""; document.getElementById('newPrix').value=""; document.getElementById('newPhoto').value=""; document.getElementById('newDesc').value=""; photoTemporaire=""; document.getElementById('previewPhoto').style.display="none";
+  document.getElementById('newNom').value=""; document.getElementById('newPrix').value=""; document.getElementById('newPhoto').value=""; document.getElementById('newDesc').value=""; document.getElementById('newFedapay').value=""; photoTemporaire=""; document.getElementById('previewPhoto').style.display="none";
 }
 function supprimerChambre(i){ if(confirm("Supprimer chambre ?")){ chambres.splice(i,1); sauver(); afficher(); } }
 function supprimerReservation(idx){ if(confirm("Libérer cette chambre ?")){ reservations.splice(idx,1); sauver(); afficher(); alert("Chambre libérée !"); } }
 function effacerToutesReservations(){ if(confirm("Effacer TOUTES les réservations ?")){ reservations=[]; sauver(); afficher(); } }
 function sauverConfig(){ config.maps=document.getElementById('inputMaps').value; config.whatsapp=document.getElementById('inputWhatsapp').value; sauver(); afficher(); alert("Enregistré !"); }
 
-// ✅ CORRECTION : Firebase ne doit PAS écraser le mot de passe si tu en as déjà un en local
 async function chargerDepuisFirebase(){
   try{
     let r1 = await fetch(FIREBASE_URL + "/chambres.json"); let d1 = await r1.json();
@@ -319,7 +366,8 @@ async function chargerDepuisFirebase(){
     if(d2 && d2.length>0){ reservations=d2; }
     let r3 = await fetch(FIREBASE_URL + "/config.json"); let d3 = await r3.json();
     if(d3 && d3.maps){ config=d3; }
-    // On ne prend le mot de passe de Firebase QUE si tu n'en as pas en local
+    let rAvis = await fetch(FIREBASE_URL + "/avis.json"); let dAvis = await rAvis.json();
+    if(dAvis && dAvis.length>0){ avisClients=dAvis; }
     if(!localStorage.getItem('lac_mdp')){
       let r4 = await fetch(FIREBASE_URL + "/mdp.json"); let d4 = await r4.json();
       if(d4){ MOT_DE_PASSE=d4; localStorage.setItem('lac_mdp', d4); }
@@ -327,6 +375,7 @@ async function chargerDepuisFirebase(){
     localStorage.setItem('lac_chambres', JSON.stringify(chambres));
     localStorage.setItem('lac_config', JSON.stringify(config));
     localStorage.setItem('lac_reservations', JSON.stringify(reservations));
+    localStorage.setItem('lac_avis', JSON.stringify(avisClients));
     afficher();
   }catch(e){ console.log("Firebase non dispo, mode local"); }
 }
