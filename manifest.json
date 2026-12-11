@@ -2,21 +2,23 @@
   "name": "Hôtel de Lac - Akpakpa Cotonou",
   "short_name": "Hôtel de Lac",
   "description": "Réservez votre chambre avec vue sur le lac à Akpakpa, Cotonou.",
-  "start_url": "./index.html",
+  "start_url": "/",
   "display": "standalone",
-  "background_color": "#0f766e",
-  "theme_color": "#0f766e",
+  "background_color": "#0F766e",
+  "theme_color": "#0F766e",
   "orientation": "portrait",
   "icons": [
     {
-      "src": "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=192",
+      "src": "/icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=512",
+      "src": "/icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
