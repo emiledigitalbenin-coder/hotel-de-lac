@@ -3,7 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Hôtel de Lac - Akpakpa</title>
+<title>Hôtel de Lac Akpakpa Cotonou - Chambres avec vue sur le lac</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f766e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hôtel de Lac">
+<link rel="apple-touch-icon" href="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=512">
+<meta name="description" content="Hôtel de Lac à Akpakpa, Cotonou, Bénin. Chambres confortables avec vue sur le lac, WiFi, petit-déjeuner. Réservation sur WhatsApp. Prix à partir de 20000 FCFA.">
+<meta name="keywords" content="hôtel Akpakpa, hôtel Cotonou, hôtel lac Cotonou, chambre Akpakpa, hôtel Bénin, Hôtel de Lac">
 <style>
 body{font-family:Arial;margin:0;background:#eef6f6;padding:10px}
 .header{background:#0f766e;color:white;padding:0 0 20px 0;text-align:center;border-radius:15px;overflow:hidden}
@@ -286,6 +295,26 @@ function reserver(i){
   let message = LANGUE==='fr' ? `Bonjour Hôtel de Lac 🏨\nBienvenue ! Merci pour votre réservation.\n--------------------------------\n👤 Nom : ${nom}\n🌍 Pays : ${paysNom}\n📞 Téléphone : ${telComplet}\n🛏️ Chambre : ${c.nom}\n💰 Prix / nuit : ${c.prix} FCFA\n💱 En Naira : ${Math.round(c.prix/TAUX.naira).toLocaleString('fr-FR')} ₦ | En Cedi : ${(c.prix/TAUX.cedi).toFixed(0)} GH₵ | En Euro : ${(c.prix/TAUX.euro).toFixed(0)} € | En Dollar : ${(c.prix/TAUX.dollar).toFixed(0)} $\n📅 Arrivée : ${arrivee}\n🕐 Heure : ${heure}\n📅 Départ : ${depart}\n🌙 Nuits : ${nuits}\n👨‍👩‍👧 Personnes : ${personnes}\n💵 Total : ${total} FCFA (≈ ${totalNaira} ₦ | ${totalCedi} GH₵ | ${totalEuro} € | ${totalDollar} $)\n--------------------------------\nMerci de confirmer ma réservation.` : `Hello Hotel de Lac 🏨\nWelcome! Thank you for your booking.\n--------------------------------\n👤 Name: ${nom}\n🌍 Country: ${paysNom}\n📞 Phone: ${telComplet}\n🛏️ Room: ${c.nom_en || c.nom}\n💰 Price / night: ${c.prix} FCFA\n💱 In Naira: ${Math.round(c.prix/TAUX.naira).toLocaleString('fr-FR')} ₦ | In Cedi: ${(c.prix/TAUX.cedi).toFixed(0)} GH₵ | In Euro: ${(c.prix/TAUX.euro).toFixed(0)} € | In Dollar: ${(c.prix/TAUX.dollar).toFixed(0)} $\n📅 Arrival: ${arrivee}\n🕐 Time: ${heure}\n📅 Departure: ${depart}\n🌙 Nights: ${nuits}\n👨‍👩‍👧 Guests: ${personnes}\n💵 Total: ${total} FCFA (≈ ${totalNaira} ₦ | ${totalCedi} GH₵ | ${totalEuro} € | ${totalDollar} $)\n--------------------------------\nPlease confirm my booking.`;
   window.open(`https://wa.me/${config.whatsapp}?text=${encodeURIComponent(message)}`,'_blank');
 }
+function payerFedapay(i){
+  let c = chambres[i];
+  let nom=document.getElementById('nom_'+i).value.trim();
+  let tel=document.getElementById('tel_'+i).value.trim();
+  let arrivee=document.getElementById('arrivee_'+i).value;
+  let depart=document.getElementById('depart_'+i).value;
+  let heure=document.getElementById('heure_'+i).value;
+  if(!nom || !tel || !arrivee || !depart || !heure){
+    alert("⚠️ Réserve d'abord !\n\nRemplis ton nom, ton numéro, tes dates, puis clique sur RÉSERVER SUR WHATSAPP pour bloquer la chambre.\n\nAprès ça, tu pourras payer avec Fedapay.");
+    return;
+  }
+  let deja = reservations.find(r => r.chambre===c.nom && r.nom===nom && r.arrivee===arrivee && r.depart===depart);
+  if(!deja){
+    alert("⚠️ Réserve d'abord sur WhatsApp !\n\nClique sur le bouton vert RÉSERVER SUR WHATSAPP pour bloquer ta chambre.\n\nAprès ta réservation, reviens ici et clique sur Payer Fedapay pour confirmer.");
+    return;
+  }
+  if(confirm(`✅ Chambre bloquée pour ${nom} du ${arrivee} au ${depart}.\n\nTu veux maintenant payer avec Fedapay pour confirmer ?`)){
+    window.open(c.fedapay, '_blank');
+  }
+}
 function ajouterAvis(){
   let nom=document.getElementById('avisNom').value.trim();
   let etoiles=parseInt(document.getElementById('avisEtoiles').value);
@@ -316,7 +345,7 @@ function afficher(){
     let resaChambre=reservations.filter(r=>r.chambre===c.nom);
     let listeResaHtml = resaChambre.length>0 ? `<p style="font-size:12px;color:#991b1b;background:#fee2e2;padding:8px;border-radius:8px;">${t.dejaReserve}<br>`+resaChambre.map(r=>`• ${r.arrivee} → ${r.depart}`).join('<br>')+`</p>` : `<p style="font-size:12px;color:#166534;background:#dcfce7;padding:8px;border-radius:8px;">${t.libre}</p>`;
     let optionsPays = PAYS.map(p=>`<option value="${p.code}">${p.nom}</option>`).join('');
-    zone.innerHTML+=`<div class="card"><img src="${c.photo}"><h3>${nomAffiche}</h3><p>${descAffiche}</p><h2 style="color:#0f766e;margin-bottom:0;">${c.prix.toLocaleString('fr-FR')} ${t.parNuit}</h2><div class="prix-convert">💱 ${convertirPrix(c.prix)}</div>${listeResaHtml}<div class="form-resa"><label>${t.tonNom}</label><input id="nom_${i}" placeholder="${t.exNom}"><label>${t.tonPays}</label><select id="pays_${i}" onchange="document.getElementById('indicatif_${i}').innerHTML='<option>'+this.value+'</option>'">${optionsPays}</select><label>${t.tonNumero}</label><div class="phone-row"><select id="indicatif_${i}" disabled><option>+229</option></select><input id="tel_${i}" placeholder="${t.exTel}"></div><label>${t.dateArrivee}</label><input id="arrivee_${i}" type="date" min="${today}" onchange="verifierDispo(${i})"><label>${t.heureArrivee}</label><select id="heure_${i}" onchange="verifierDispo(${i})"><option value="">${t.choisisHeure}</option><option value="08:00 - Matin">08:00 - Morning</option><option value="10:00 - Matin">10:00 - Morning</option><option value="12:00 - Midi">12:00 - Noon</option><option value="14:00 - Après-midi (Check-in)">14:00 - Afternoon (Check-in)</option><option value="16:00 - Après-midi">16:00 - Afternoon</option><option value="18:00 - Soir">18:00 - Evening</option><option value="20:00 - Soir">20:00 - Evening</option><option value="22:00 - Nuit">22:00 - Night</option></select><label>${t.dateDepart}</label><input id="depart_${i}" type="date" min="${today}" onchange="verifierDispo(${i})"><div id="msgDispo_${i}" style="margin:8px 0;"></div><label>${t.personnes}</label><select id="personnes_${i}"><option value="1 personne">${t.personne1}</option><option value="2 personnes" selected>${t.personne2}</option><option value="3 personnes">${t.personne3}</option><option value="4 personnes">${t.personne4}</option><option value="Famille (5+)">${t.famille}</option></select><button id="btnResa_${i}" class="btn" onclick="reserver(${i})">${t.reserver}</button>${c.fedapay ? `<a href="${c.fedapay}" target="_blank" class="btn" style="background:#FF6B00;margin-top:8px;">💳 Payer en ligne - Fedapay</a>` : ''}</div></div>`;
+    zone.innerHTML+=`<div class="card"><img src="${c.photo}"><h3>${nomAffiche}</h3><p>${descAffiche}</p><h2 style="color:#0f766e;margin-bottom:0;">${c.prix.toLocaleString('fr-FR')} ${t.parNuit}</h2><div class="prix-convert">💱 ${convertirPrix(c.prix)}</div>${listeResaHtml}<div class="form-resa"><label>${t.tonNom}</label><input id="nom_${i}" placeholder="${t.exNom}"><label>${t.tonPays}</label><select id="pays_${i}" onchange="document.getElementById('indicatif_${i}').innerHTML='<option>'+this.value+'</option>'">${optionsPays}</select><label>${t.tonNumero}</label><div class="phone-row"><select id="indicatif_${i}" disabled><option>+229</option></select><input id="tel_${i}" placeholder="${t.exTel}"></div><label>${t.dateArrivee}</label><input id="arrivee_${i}" type="date" min="${today}" onchange="verifierDispo(${i})"><label>${t.heureArrivee}</label><select id="heure_${i}" onchange="verifierDispo(${i})"><option value="">${t.choisisHeure}</option><option value="08:00 - Matin">08:00 - Morning</option><option value="10:00 - Matin">10:00 - Morning</option><option value="12:00 - Midi">12:00 - Noon</option><option value="14:00 - Après-midi (Check-in)">14:00 - Afternoon (Check-in)</option><option value="16:00 - Après-midi">16:00 - Afternoon</option><option value="18:00 - Soir">18:00 - Evening</option><option value="20:00 - Soir">20:00 - Evening</option><option value="22:00 - Nuit">22:00 - Night</option></select><label>${t.dateDepart}</label><input id="depart_${i}" type="date" min="${today}" onchange="verifierDispo(${i})"><div id="msgDispo_${i}" style="margin:8px 0;"></div><label>${t.personnes}</label><select id="personnes_${i}"><option value="1 personne">${t.personne1}</option><option value="2 personnes" selected>${t.personne2}</option><option value="3 personnes">${t.personne3}</option><option value="4 personnes">${t.personne4}</option><option value="Famille (5+)">${t.famille}</option></select><button id="btnResa_${i}" class="btn" onclick="reserver(${i})">${t.reserver}</button>${c.fedapay ? `<button class="btn" style="background:#FF6B00;margin-top:8px;" onclick="payerFedapay(${i})">💳 Payer en ligne - Fedapay</button>` : ''}</div></div>`;
   });
   let zoneAvis=document.getElementById('listeAvis'); let moy=document.getElementById('moyenneAvis');
   if(zoneAvis){
@@ -383,6 +412,38 @@ async function chargerDepuisFirebase(){
 changerLangue(LANGUE);
 chargerTauxAuto();
 chargerDepuisFirebase();
+</script>
+
+<!-- BOUTON INSTALLER L'APPLI -->
+<div id="installBox" style="display:none;position:fixed;bottom:10px;left:10px;right:10px;background:#0f766e;color:white;padding:15px;border-radius:15px;text-align:center;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,0.3);">
+  📲 Installer l'application Hôtel de Lac ?
+  <br><small style="font-size:12px;opacity:0.9;">Réservez plus vite, sans taper le lien</small>
+  <button onclick="installerApp()" style="background:#f59e0b;color:white;border:none;padding:12px 20px;border-radius:20px;font-weight:bold;margin-top:10px;width:100%;font-size:15px;">INSTALLER L'APPLI</button>
+  <button onclick="document.getElementById('installBox').style.display='none'" style="background:none;border:none;color:white;margin-top:8px;font-size:13px;">Plus tard</button>
+</div>
+
+<script>
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installBox').style.display = 'block';
+});
+function installerApp(){
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(() => {
+      deferredPrompt = null;
+      document.getElementById('installBox').style.display='none';
+    });
+  } else {
+    alert("Sur iPhone : clique sur Partager > Ajouter à l'écran d'accueil.\nSur Android : Menu ⋮ > Installer l'application");
+  }
+}
+// Enregistrer le Service Worker pour que ça marche hors-ligne
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
 </script>
 </body>
 </html>
